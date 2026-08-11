@@ -1,0 +1,374 @@
+{
+  "sendEnabled": true,
+  "pollingIntervalMs": 2000,
+  "statusRefreshIntervalMs": 5000,
+  "fromSystem": "TSC",
+  "rcs": [
+    {
+      "id": "rcs-1",
+      "name": "IRAYPLE RCS",
+      "type": "irayple",
+      "baseUrl": "http://192.168.8.100:7000",
+      "areaIds": [
+        24,
+        3
+      ]
+    },
+    {
+      "id": "rcs-tusk",
+      "name": "TUSK Lothar",
+      "type": "tusk",
+      "baseUrl": "http://192.168.8.100:7000",
+      "areaIds": []
+    }
+  ],
+  "robots": [
+    {
+      "id": "c040",
+      "name": "C040",
+      "deviceNum": "8899",
+      "rcsId": "rcs-1",
+      "imageUrl": "/assets/robot/C0401.png",
+      "modelProcessCode": {
+        "delivery": "CmoveShelf",
+        "process2": "C000000"
+      }
+    },
+    {
+      "id": "c100",
+      "name": "C100",
+      "deviceNum": "C100-1",
+      "rcsId": "rcs-1",
+      "imageUrl": "/assets/robot/C1001.png",
+      "modelProcessCode": {
+        "delivery": "CmoveShelf"
+      }
+    },
+    {
+      "id": "d150d",
+      "name": "D150D",
+      "deviceNum": "D001",
+      "rcsId": "rcs-1",
+      "imageUrl": "/assets/robot/D150D1.png",
+      "modelProcessCode": {
+        "delivery": "forkTemplateNo24"
+      }
+    },
+    {
+      "id": "fp150",
+      "name": "FP150",
+      "deviceNum": "F001",
+      "rcsId": "rcs-1",
+      "imageUrl": "/assets/robot/FP1501.png",
+      "modelProcessCode": {
+        "delivery": "FP150Task"
+      }
+    },
+    {
+      "id": "e10",
+      "name": "E10",
+      "deviceNum": "8154",
+      "rcsId": "rcs-tusk",
+      "imageUrl": "/assets/robot/E101.png",
+      "modelProcessCode": {
+        "delivery": "FPTask"
+      }
+    }
+  ],
+  "spots": [
+    {
+      "fp150": [
+        {
+          "id": "s-a1",
+          "name": "A1",
+          "rcsPosition": "A1"
+        },
+        {
+          "id": "s-a2",
+          "name": "A2",
+          "rcsPosition": "A2"
+        },
+        {
+          "id": "s-b1",
+          "name": "B1",
+          "rcsPosition": "B1"
+        },
+        {
+          "id": "s-b2",
+          "name": "B2",
+          "rcsPosition": "B2"
+        },
+        {
+          "id": "s-c1-f1",
+          "name": "C1-F1",
+          "rcsPosition": "C1-F1"
+        },
+        {
+          "id": "s-c1-f2",
+          "name": "C1-F2",
+          "rcsPosition": "C1-F2"
+        },
+        {
+          "id": "s-c1-f3",
+          "name": "C1-F3",
+          "rcsPosition": "C1-F3"
+        },
+        {
+          "id": "s-c2-f1",
+          "name": "C2-F1",
+          "rcsPosition": "C2-F1"
+        },
+        {
+          "id": "s-c2-f2",
+          "name": "C2-F2",
+          "rcsPosition": "C2-F2"
+        },
+        {
+          "id": "s-c2-f3",
+          "name": "C2-F3",
+          "rcsPosition": "C2-F3"
+        },
+        {
+          "id": "s-d1-f1",
+          "name": "D1-F1",
+          "rcsPosition": "D1-F1"
+        },
+        {
+          "id": "s-d1-f2",
+          "name": "D1-F2",
+          "rcsPosition": "D1-F2"
+        },
+        {
+          "id": "s-d1-f3",
+          "name": "D1-F3",
+          "rcsPosition": "D1-F3"
+        },
+        {
+          "id": "s-d2-f1",
+          "name": "D2-F1",
+          "rcsPosition": "D2-F1"
+        },
+        {
+          "id": "s-d2-f2",
+          "name": "D2-F2",
+          "rcsPosition": "D2-F2"
+        },
+        {
+          "id": "s-d2-f3",
+          "name": "D2-F3",
+          "rcsPosition": "D2-F3"
+        },
+        {
+          "id": "s-e1-f1",
+          "name": "E1-F1",
+          "rcsPosition": "E1-F1"
+        },
+        {
+          "id": "s-e1-f2",
+          "name": "E1-F2",
+          "rcsPosition": "E1-F2"
+        },
+        {
+          "id": "s-e1-f3",
+          "name": "E1-F3",
+          "rcsPosition": "E1-F3"
+        },
+        {
+          "id": "s-e2-f1",
+          "name": "E2-F1",
+          "rcsPosition": "E2-F1"
+        },
+        {
+          "id": "s-e2-f2",
+          "name": "E2-F2",
+          "rcsPosition": "E2-F2"
+        },
+        {
+          "id": "s-e2-f3",
+          "name": "E2-F3",
+          "rcsPosition": "E2-F3"
+        },
+        {
+          "id": "s-f1-f1",
+          "name": "F1-F1",
+          "rcsPosition": "F1-F1"
+        },
+        {
+          "id": "s-f1-f2",
+          "name": "F1-F2",
+          "rcsPosition": "F1-F2"
+        },
+        {
+          "id": "s-f1-f3",
+          "name": "F1-F3",
+          "rcsPosition": "F1-F3"
+        },
+        {
+          "id": "s-f2-f1",
+          "name": "F2-F1",
+          "rcsPosition": "F2-F1"
+        },
+        {
+          "id": "s-f2-f2",
+          "name": "F2-F2",
+          "rcsPosition": "F2-F2"
+        },
+        {
+          "id": "s-f2-f3",
+          "name": "F2-F3",
+          "rcsPosition": "F2-F3"
+        }
+      ],
+      "c040": [
+        {
+          "id": "s-r1",
+          "name": "R1",
+          "rcsPosition": "R1"
+        },
+        {
+          "id": "s-r2",
+          "name": "R2",
+          "rcsPosition": "R2"
+        },
+        {
+          "id": "s-r3",
+          "name": "R3",
+          "rcsPosition": "R3"
+        },
+        {
+          "id": "s-r4",
+          "name": "R4",
+          "rcsPosition": "R4"
+        },
+        {
+          "id": "s-p1",
+          "name": "P1",
+          "rcsPosition": "P1"
+        },
+        {
+          "id": "s-p2",
+          "name": "P2",
+          "rcsPosition": "P2"
+        },
+        {
+          "id": "s-testj",
+          "name": "testj",
+          "rcsPosition": "testj"
+        }
+      ],
+      "c100": [
+        {
+          "id": "s-r1",
+          "name": "R1",
+          "rcsPosition": "R1"
+        },
+        {
+          "id": "s-r2",
+          "name": "R2",
+          "rcsPosition": "R2"
+        },
+        {
+          "id": "s-r3",
+          "name": "R3",
+          "rcsPosition": "R3"
+        },
+        {
+          "id": "s-r4",
+          "name": "R4",
+          "rcsPosition": "R4"
+        },
+        {
+          "id": "s-p1",
+          "name": "P1",
+          "rcsPosition": "P1"
+        },
+        {
+          "id": "s-p2",
+          "name": "P2",
+          "rcsPosition": "P2"
+        }
+      ],
+      "d150d": [
+        {
+          "id": "s-a1",
+          "name": "A1",
+          "rcsPosition": "A1"
+        },
+        {
+          "id": "s-a2",
+          "name": "A2",
+          "rcsPosition": "A2"
+        },
+        {
+          "id": "s-b1",
+          "name": "B1",
+          "rcsPosition": "B1"
+        },
+        {
+          "id": "s-b2",
+          "name": "B2",
+          "rcsPosition": "B2"
+        },
+        {
+          "id": "s-g1",
+          "name": "G1",
+          "rcsPosition": "G1"
+        },
+        {
+          "id": "s-g2",
+          "name": "G2",
+          "rcsPosition": "G2"
+        }
+      ],
+      "e10": [
+        {
+          "id": "s-a1-5",
+          "name": "A1-5",
+          "rcsPosition": "A1-5"
+        },
+        {
+          "id": "s-b1-5",
+          "name": "B1-5",
+          "rcsPosition": "B1-5"
+        }
+      ]
+    }
+  ],
+  "tuskCallbacks": {
+    "defaultAllowAccess": false,
+    "trafficAreas": {
+      "allowed": [],
+      "denied": []
+    },
+    "deviceAreas": {
+      "allowed": [],
+      "denied": []
+    }
+  },
+  "sensorJobs": [
+    {
+      "input": 1,
+      "robotId": "fp150",
+      "pickupId": "A1",
+      "dropId": "B3"
+    },
+    {
+      "input": 2,
+      "robotId": "fp150",
+      "pickupId": "A1",
+      "dropId": "B3"
+    },
+    {
+      "input": 3,
+      "robotId": "fp150",
+      "pickupId": "A1",
+      "dropId": "B3"
+    }
+  ],
+  "sw-board": [
+    {
+      "id": "sw-board-sw2",
+      "inputIndex": 5
+    }
+  ]
+}
