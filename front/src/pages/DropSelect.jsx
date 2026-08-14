@@ -80,7 +80,7 @@ function DropSelect() {
 
   return (
     <ScreenLayout
-      title="เลือกจุดปลายทาง"
+      title="à¹€à¸¥à¸·à¸­à¸à¸ˆà¸¸à¸”à¸›à¸¥à¸²à¸¢à¸—à¸²à¸‡"
       onBack={handleBack}
       onHome={() => navigate("/")}
       contentMaxWidth={900}
@@ -98,7 +98,7 @@ function DropSelect() {
           sx={{
             width: "100%",
             textAlign: "center",
-            color: "#2d49ae",
+            color: "primary.main",
             fontSize: 20,
             fontWeight: 900,
             border: "1px solid #000",
@@ -175,3 +175,4 @@ function DropSelect() {
 }
 
 export default DropSelect;
+

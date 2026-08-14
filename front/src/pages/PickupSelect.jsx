@@ -60,7 +60,7 @@ function PickupSelect() {
       .finally(() => setLoading(false));
   }, [robotId]);
 
-  // อตั้งค่า default modelProcessType เป็น "delivery" ถ้า robot มี modelProcessCode "delivery"
+  // à¸­à¸•à¸±à¹‰à¸‡à¸„à¹ˆà¸² default modelProcessType à¹€à¸›à¹‡à¸™ "delivery" à¸–à¹‰à¸² robot à¸¡à¸µ modelProcessCode "delivery"
   // const [modelProcessType, setModelProcessType] = useState("delivery");
 
   // useEffect(() => {
@@ -156,7 +156,10 @@ function PickupSelect() {
       icon: "question",
       showCancelButton: true,
       confirmButtonText: "Confirm",
-      confirmButtonColor: "#2d49ae",
+      confirmButtonColor:
+        getComputedStyle(document.documentElement)
+          .getPropertyValue("--app-theme-color")
+          .trim() || "#2d49ae",
       cancelButtonText: "Cancel",
       reverseButtons: true,
     });
@@ -175,7 +178,7 @@ function PickupSelect() {
         delaySeconds: selectedDelaySeconds,
       };
 
-      // Backend selects IRAYPLE or TUSK from robot.rcsId -> rcs.type.
+      // The backend selects IRAYPLE or TUSK from the robot's rcsId/type.
       const res = await createOrder(orderPayload);
 
       await Swal.fire({
@@ -208,7 +211,7 @@ function PickupSelect() {
   };
   return (
     <ScreenLayout
-      title="เลือกจุดต้นทาง"
+      title="à¹€à¸¥à¸·à¸­à¸à¸ˆà¸¸à¸”à¸•à¹‰à¸™à¸—à¸²à¸‡"
       onBack={() => navigate("/select-robot")}
       onHome={() => navigate("/")}
       contentMaxWidth={900}
@@ -226,7 +229,7 @@ function PickupSelect() {
           sx={{
             width: "100%",
             textAlign: "center",
-            color: "#2d49ae",
+            color: "primary.main",
             fontSize: 20,
             fontWeight: 900,
             border: "1px solid #000",

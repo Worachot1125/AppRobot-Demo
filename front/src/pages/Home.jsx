@@ -38,7 +38,7 @@ function Home() {
 
   return (
     <ScreenLayout
-      title="หน้าหลัก"
+      title="à¸«à¸™à¹‰à¸²à¸«à¸¥à¸±à¸"
       onBack={() => {}}
       showBack={false}
       onHome={() => navigate("/")}
@@ -55,10 +55,13 @@ function Home() {
           width: "100%",
           py: 1.4,
           fontSize: 20,
-          bgcolor: "#2d49ae",
+          bgcolor: "primary.main",
           fontWeight: 900,
           height: 120,
           marginTop: 2,
+          "&:hover": {
+            bgcolor: "primary.dark",
+          },
         }}
         onClick={() => navigate("/select-robot")}
       >
@@ -99,25 +102,50 @@ function Home() {
           }}
           onClick={() => navigate("/status")}
         >
-          STATUS
+          STATUS / {" "}
+          <Box
+            component="span"
+            sx={{
+              color: "#f44336",
+              fontWeight: 900,
+              ml: 1
+            }}
+          >
+            {" "} CANCEL TASK
+          </Box>
         </Button>
       </Box>
-       <Button
-          variant="outlined"
-          color="primary"
-          sx={{
-            borderRadius: "4px",
-            width: "100%",
-            py: 1.4,
-            fontWeight: 900,
-            fontSize: 20,
-          }}
-          onClick={() => navigate("/admin")}
-        >
-          SETTINGS
-        </Button>
+      <Button
+        variant="outlined"
+        color="primary"
+        sx={{
+          borderRadius: "4px",
+          width: "100%",
+          py: 1.4,
+          fontWeight: 900,
+          fontSize: 20,
+        }}
+        onClick={() => navigate("/admin")}
+      >
+        SETTINGS
+      </Button>
+      <Button
+        variant="outlined"
+        color="primary"
+        sx={{
+          borderRadius: "4px",
+          width: "100%",
+          py: 1.4,
+          fontWeight: 900,
+          fontSize: 20,
+        }}
+        onClick={() => navigate("/map-dashboard")}
+      >
+        MAP DASHBOARD
+      </Button>
     </ScreenLayout>
   );
 }
 
 export default Home;
+

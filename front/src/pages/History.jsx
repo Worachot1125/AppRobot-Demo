@@ -52,7 +52,7 @@ function HistoryCard({ item }) {
         <Typography variant="body2">Robot : {item.robotName || "-"}</Typography>
 
         <Typography variant="body2">
-          Description : {item.pickup?.name || "-"} → {item.drop?.name || "-"}
+          Description : {item.pickup?.name || "-"} â†’ {item.drop?.name || "-"}
         </Typography>
 
         <Typography variant="body2">
@@ -119,7 +119,7 @@ function History() {
 
   return (
     <ScreenLayout
-      title="ประวัติการสั่งงาน"
+      title="à¸›à¸£à¸°à¸§à¸±à¸•à¸´à¸à¸²à¸£à¸ªà¸±à¹ˆà¸‡à¸‡à¸²à¸™"
       onBack={() => navigate("/")}
       onHome={() => navigate("/")}
     >
@@ -141,7 +141,7 @@ function History() {
           <Typography
             sx={{
               textAlign: "center",
-              color: "#0066c0",
+              color: "primary.main",
               fontSize: "20px",
               fontWeight: 900,
               border: "2px solid #000",
@@ -209,7 +209,7 @@ function History() {
               textAlign="center"
               sx={{ py: 5 }}
             >
-              ไม่มีรายการ
+              à¹„à¸¡à¹ˆà¸¡à¸µà¸£à¸²à¸¢à¸à¸²à¸£
             </Typography>
           ) : (
             <>
@@ -244,3 +244,4 @@ function History() {
 }
 
 export default History;
+

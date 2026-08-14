@@ -87,3 +87,4 @@ function Pagination({ page, totalItems, rowsPerPage, onPageChange }) {
 }
 
 export default Pagination;
+

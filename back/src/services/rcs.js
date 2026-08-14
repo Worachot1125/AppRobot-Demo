@@ -57,6 +57,23 @@ function cancelTask(baseUrl, tasks) {
   return postJson(baseUrl, "/ics/out/task/cancelTask", tasks);
 }
 
+function getStockStatus(baseUrl, payload) {
+  return postJson(baseUrl, "/ics/out/getStockStatus", payload);
+}
+
+function getTopologyList(baseUrl, areaId) {
+  return postJson(baseUrl, "/ics/out/topologyList", {
+    areaId: Number(areaId),
+  });
+}
+
+function enableForbiddenZone(baseUrl, matterArea, enabled) {
+  return postJson(baseUrl, "/ics/out/enableForbiddenZone", {
+    indBind: enabled ? 1 : 0,
+    matterArea,
+  });
+}
+
 async function getDeviceListByArea(baseUrl, areaId, deviceCode) {
   const body = { areaId: String(areaId), deviceType: 0 };
   if (deviceCode) body.deviceCode = deviceCode;
@@ -302,6 +319,9 @@ module.exports = {
   sendTaskOrder,
   getTaskOrderStatus,
   cancelTask,
+  getStockStatus,
+  getTopologyList,
+  enableForbiddenZone,
   getDeviceListByArea,
   getDeviceStatusFromAllAreas,
   sendTaskOrderTuskrobot,

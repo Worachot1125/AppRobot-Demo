@@ -19,15 +19,23 @@ import {
 import AddIcon from "@mui/icons-material/Add";
 import DeleteIcon from "@mui/icons-material/Delete";
 import SaveIcon from "@mui/icons-material/Save";
-import ListAltIcon from "@mui/icons-material/ListAlt";
 import LocationOnIcon from "@mui/icons-material/LocationOn";
+import PaletteIcon from "@mui/icons-material/Palette";
 import ExpandLessIcon from "@mui/icons-material/ExpandLess";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 
 import { useNavigate } from "react-router-dom";
 
 import ScreenLayout from "../components/ScreenLayout.jsx";
-import { fetchConfig, updateConfig } from "../api/client.js";
+import { fetchConfig, toggleForbiddenZone, updateConfig } from "../api/client.js";
+
+function getPrimaryBaseUrl(config) {
+  return config?.rcs?.[0]?.baseUrl || "";
+}
+
+function getPrimaryAreaIds(config) {
+  return config?.rcs?.[0]?.areaIds || [];
+}
 
 function robotInitials(name) {
   return (name || "?").slice(0, 2).toUpperCase();
@@ -53,6 +61,32 @@ function rowsToModelProcess(rows) {
     }
     return result;
   }, {});
+}
+
+function makeForbiddenZone() {
+  return {
+    id: `fz-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+    name: "",
+    enabled: false,
+  };
+}
+
+function normalizeAreaId(value) {
+  const trimmed = String(value ?? "").trim();
+  if (!trimmed) return "";
+  return /^\d+$/.test(trimmed) ? Number(trimmed) : trimmed;
+}
+
+function sanitizeConfig(config) {
+  return {
+    ...config,
+    rcs: (config?.rcs || []).map((item) => ({
+      ...item,
+      areaIds: (item.areaIds || [])
+        .map(normalizeAreaId)
+        .filter((areaId) => areaId !== ""),
+    })),
+  };
 }
 
 function ModelProcessEditor({ robot, onChange }) {
@@ -183,6 +217,7 @@ function AdminPage() {
   const [config, setConfig] = useState(null);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [zoneActionId, setZoneActionId] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [rcsConnectionsOpen, setRcsConnectionsOpen] = useState(true);
@@ -230,18 +265,150 @@ function AdminPage() {
     }));
   };
 
+  const updateRcsAreaIds = (rcsId, areaIds) => {
+    updateRcsField(rcsId, "areaIds", areaIds);
+  };
+
+  const updateRcsAreaId = (rcs, index, value) => {
+    const next = [...(rcs.areaIds || [])];
+    next[index] = value;
+    updateRcsAreaIds(rcs.id, next);
+  };
+
+  const addRcsAreaId = (rcs) => {
+    updateRcsAreaIds(rcs.id, [...(rcs.areaIds || []), ""]);
+  };
+
+  const removeRcsAreaId = (rcs, index) => {
+    updateRcsAreaIds(
+      rcs.id,
+      (rcs.areaIds || []).filter((_, itemIndex) => itemIndex !== index),
+    );
+  };
+
+  const updatePrimaryBaseUrl = (value) => {
+    setConfig((current) => ({
+      ...current,
+      rcs:
+        current.rcs?.length > 0
+          ? current.rcs.map((item, index) =>
+              index === 0 ? { ...item, baseUrl: value } : item,
+            )
+          : [
+              {
+                id: "rcs-1",
+                name: "RCS-1",
+                baseUrl: value,
+                areaIds: [],
+              },
+            ],
+    }));
+  };
+
+  const updatePrimaryAreaIds = (areaIds) => {
+    setConfig((current) => ({
+      ...current,
+      rcs:
+        current.rcs?.length > 0
+          ? current.rcs.map((item, index) =>
+              index === 0 ? { ...item, areaIds } : item,
+            )
+          : [
+              {
+                id: "rcs-1",
+                name: "RCS-1",
+                baseUrl: "",
+                areaIds,
+              },
+            ],
+    }));
+  };
+
+  const updatePrimaryAreaId = (index, value) => {
+    const nextAreaIds = [...getPrimaryAreaIds(config)];
+    nextAreaIds[index] = value;
+    updatePrimaryAreaIds(nextAreaIds);
+  };
+
+  const addPrimaryAreaId = () => {
+    updatePrimaryAreaIds([...getPrimaryAreaIds(config), ""]);
+  };
+
+  const removePrimaryAreaId = (index) => {
+    updatePrimaryAreaIds(
+      getPrimaryAreaIds(config).filter((_, itemIndex) => itemIndex !== index),
+    );
+  };
+
   const handleSave = async () => {
     setSaving(true);
     setError("");
     setMessage("");
 
     try {
-      await updateConfig(config);
+      const nextConfig = sanitizeConfig(config);
+      await updateConfig(nextConfig);
+      setConfig(nextConfig);
       setMessage("Saved successfully");
     } catch (err) {
       setError(err.message);
     } finally {
       setSaving(false);
+    }
+  };
+
+  const addForbiddenZone = () => {
+    setConfig((current) => ({
+      ...current,
+      forbiddenZones: [...(current.forbiddenZones || []), makeForbiddenZone()],
+    }));
+  };
+
+  const updateForbiddenZone = (zoneId, patch) => {
+    setConfig((current) => ({
+      ...current,
+      forbiddenZones: (current.forbiddenZones || []).map((zone) =>
+        zone.id === zoneId ? { ...zone, ...patch } : zone,
+      ),
+    }));
+  };
+
+  const removeForbiddenZone = (zoneId) => {
+    setConfig((current) => ({
+      ...current,
+      forbiddenZones: (current.forbiddenZones || []).filter(
+        (zone) => zone.id !== zoneId,
+      ),
+    }));
+  };
+
+  const handleToggleForbiddenZone = async (zone) => {
+    const name = String(zone.name || "").trim();
+    if (!name) {
+      setError("Restricted Area name is required");
+      return;
+    }
+
+    const nextEnabled = !zone.enabled;
+    setError("");
+    setMessage("");
+    setZoneActionId(zone.id);
+
+    try {
+      const result = await toggleForbiddenZone(name, nextEnabled);
+      updateForbiddenZone(zone.id, {
+        name,
+        enabled: nextEnabled,
+        lastUpdatedAt: result.zone?.lastUpdatedAt || new Date().toISOString(),
+        lastRcsResponse: result.rcsResponse,
+      });
+      setMessage(
+        `${name} ${nextEnabled ? "enabled" : "disabled"} successfully`,
+      );
+    } catch (err) {
+      setError(err.message || "Toggle restricted area failed");
+    } finally {
+      setZoneActionId("");
     }
   };
 
@@ -305,7 +472,7 @@ function AdminPage() {
           >
             <Typography
               sx={{
-                color: "#2d49ae",
+                color: "primary.main",
                 fontSize: 24,
                 fontWeight: 900,
               }}
@@ -313,18 +480,39 @@ function AdminPage() {
               ROBOT SETTINGS
             </Typography>
 
-            <Button
-              variant="contained"
-              startIcon={<SaveIcon />}
-              disabled={saving || !config}
-              onClick={handleSave}
+            <Box
               sx={{
-                borderRadius: "4px",
-                fontWeight: 900,
+                display: "flex",
+                gap: 1,
+                flexDirection: { xs: "column", sm: "row" },
               }}
             >
-              {saving ? "Saving..." : "Save"}
-            </Button>
+              <Button
+                variant="outlined"
+                startIcon={<PaletteIcon />}
+                onClick={() => navigate("/admin/logo-style")}
+                sx={{
+                  borderRadius: "4px",
+                  fontWeight: 900,
+                  whiteSpace: "nowrap",
+                }}
+              >
+                Logo Style
+              </Button>
+
+              <Button
+                variant="contained"
+                startIcon={<SaveIcon />}
+                disabled={saving || !config}
+                onClick={handleSave}
+                sx={{
+                  borderRadius: "4px",
+                  fontWeight: 900,
+                }}
+              >
+                {saving ? "Saving..." : "Save"}
+              </Button>
+            </Box>
           </Box>
 
           {message && (
@@ -382,62 +570,255 @@ function AdminPage() {
             </Box>
 
             <Collapse in={rcsConnectionsOpen} timeout="auto" unmountOnExit>
-            <Stack id="rcs-connections-settings" spacing={1.5}>
-              {(config?.rcs || []).map((rcs) => (
-                <Box
-                  key={rcs.id}
+              <Stack id="rcs-connections-settings" spacing={2}>
+                {(config?.rcs || []).map((rcs) => (
+                  <Box
+                    key={rcs.id}
+                    sx={{
+                      p: 1.5,
+                      border: "1px solid #e3e9f6",
+                      borderRadius: "4px",
+                      bgcolor: "#fff",
+                    }}
+                  >
+                    <Box
+                      sx={{
+                        display: "grid",
+                        gridTemplateColumns: { xs: "1fr", md: "180px 150px 1fr" },
+                        gap: 1.5,
+                      }}
+                    >
+                      <TextField
+                        size="small"
+                        label="RCS name"
+                        value={rcs.name || ""}
+                        onChange={(event) =>
+                          updateRcsField(rcs.id, "name", event.target.value)
+                        }
+                      />
+                      <TextField
+                        select
+                        size="small"
+                        label="Protocol"
+                        value={rcs.type || "irayple"}
+                        onChange={(event) =>
+                          updateRcsField(rcs.id, "type", event.target.value)
+                        }
+                      >
+                        <MenuItem value="irayple">IRAYPLE</MenuItem>
+                        <MenuItem value="tusk">TUSK</MenuItem>
+                      </TextField>
+                      <TextField
+                        size="small"
+                        label="Base URL"
+                        value={rcs.baseUrl || ""}
+                        onChange={(event) =>
+                          updateRcsField(rcs.id, "baseUrl", event.target.value)
+                        }
+                        helperText={`ID: ${rcs.id}`}
+                      />
+                    </Box>
+
+                    {(rcs.type || "irayple") === "irayple" && (
+                      <>
+                        <Divider sx={{ my: 1.5 }} />
+                        <Box
+                          sx={{
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "space-between",
+                            gap: 1,
+                            mb: 1,
+                          }}
+                        >
+                          <Typography sx={{ color: "#1c2755", fontSize: 13, fontWeight: 900 }}>
+                            AREA ID
+                          </Typography>
+                          <Tooltip title="Add areaId">
+                            <IconButton size="small" color="primary" onClick={() => addRcsAreaId(rcs)}>
+                              <AddIcon />
+                            </IconButton>
+                          </Tooltip>
+                        </Box>
+                        <Stack spacing={1}>
+                          {(rcs.areaIds || []).length === 0 ? (
+                            <Typography sx={{ color: "#667085", fontSize: 13 }}>
+                              No areaId configured
+                            </Typography>
+                          ) : (
+                            (rcs.areaIds || []).map((areaId, index) => (
+                              <Box
+                                key={`${rcs.id}-${index}`}
+                                sx={{ display: "grid", gridTemplateColumns: "1fr 44px", gap: 1 }}
+                              >
+                                <TextField
+                                  size="small"
+                                  label={`areaId ${index + 1}`}
+                                  value={areaId ?? ""}
+                                  onChange={(event) =>
+                                    updateRcsAreaId(rcs, index, event.target.value)
+                                  }
+                                />
+                                <IconButton
+                                  color="error"
+                                  onClick={() => removeRcsAreaId(rcs, index)}
+                                >
+                                  <DeleteIcon />
+                                </IconButton>
+                              </Box>
+                            ))
+                          )}
+                        </Stack>
+                      </>
+                    )}
+                  </Box>
+                ))}
+
+                {(config?.rcs || []).some((rcs) => rcs.type === "tusk") && (
+                  <FormControlLabel
+                    control={
+                      <Switch
+                        checked={config?.tuskCallbacks?.defaultAllowAccess === true}
+                        onChange={(event) =>
+                          setConfig((current) => ({
+                            ...current,
+                            tuskCallbacks: {
+                              ...(current.tuskCallbacks || {}),
+                              defaultAllowAccess: event.target.checked,
+                            },
+                          }))
+                        }
+                      />
+                    }
+                    label="Allow TUSK traffic/device-area entry by default"
+                  />
+                )}
+              </Stack>
+            </Collapse>
+          </Paper>
+
+          <Paper
+            elevation={0}
+            sx={{
+              border: "1px solid #cddbf8",
+              borderRadius: "4px",
+              p: { xs: 2, md: 2.5 },
+              mb: 2,
+              bgcolor: "#fff",
+            }}
+          >
+            <Box
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 1.5,
+                mb: 1.5,
+              }}
+            >
+              <Typography
+                sx={{
+                  color: "#1c2755",
+                  fontSize: 15,
+                  fontWeight: 900,
+                }}
+              >
+                ENABLE FORBIDDEN ZONE
+              </Typography>
+              <Tooltip title="Add restricted area">
+                <IconButton
+                  color="primary"
+                  onMouseDown={(event) => event.stopPropagation()}
+                  onClick={addForbiddenZone}
                   sx={{
-                    display: "grid",
-                    gridTemplateColumns: { xs: "1fr", md: "180px 150px 1fr" },
-                    gap: 1.5,
+                    bgcolor: "#eef4ff",
+                    border: "1px solid #cddbf8",
+                    "&:hover": { bgcolor: "#dfeaff" },
                   }}
                 >
-                  <TextField
-                    size="small"
-                    label="RCS name"
-                    value={rcs.name || ""}
-                    onChange={(event) => updateRcsField(rcs.id, "name", event.target.value)}
-                  />
-                  <TextField
-                    select
-                    size="small"
-                    label="Protocol"
-                    value={rcs.type || "irayple"}
-                    onChange={(event) => updateRcsField(rcs.id, "type", event.target.value)}
+                  <AddIcon />
+                </IconButton>
+              </Tooltip>
+            </Box>
+
+            <Stack spacing={1}>
+              {(config?.forbiddenZones || []).length === 0 ? (
+                <Typography sx={{ color: "#667085", fontSize: 14 }}>
+                  No restricted area configured
+                </Typography>
+              ) : (
+                (config?.forbiddenZones || []).map((zone) => (
+                  <Box
+                    key={zone.id}
+                    sx={{
+                      display: "grid",
+                      gridTemplateColumns: {
+                        xs: "1fr",
+                        md: "1fr 150px 44px",
+                      },
+                      gap: 1,
+                      alignItems: "center",
+                      p: 1,
+                      border: "1px solid #e8edf7",
+                      borderRadius: "4px",
+                      bgcolor: "#fbfcff",
+                    }}
                   >
-                    <MenuItem value="irayple">IRAYPLE</MenuItem>
-                    <MenuItem value="tusk">TUSK</MenuItem>
-                  </TextField>
-                  <TextField
-                    size="small"
-                    label="Base URL"
-                    value={rcs.baseUrl || ""}
-                    onChange={(event) => updateRcsField(rcs.id, "baseUrl", event.target.value)}
-                    helperText={`ID: ${rcs.id}`}
-                  />
-                </Box>
-              ))}
-              {(config?.rcs || []).some((rcs) => rcs.type === "tusk") && (
-                <FormControlLabel
-                  control={
-                    <Switch
-                      checked={config?.tuskCallbacks?.defaultAllowAccess === true}
+                    <TextField
+                      size="small"
+                      label="matterArea"
+                      value={zone.name || ""}
+                      onMouseDown={(event) => event.stopPropagation()}
                       onChange={(event) =>
-                        setConfig((current) => ({
-                          ...current,
-                          tuskCallbacks: {
-                            ...(current.tuskCallbacks || {}),
-                            defaultAllowAccess: event.target.checked,
-                          },
-                        }))
+                        updateForbiddenZone(zone.id, {
+                          name: event.target.value,
+                        })
                       }
                     />
-                  }
-                  label="Allow TUSK traffic/device-area entry by default"
-                />
+
+                    <Box
+                      sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: { xs: "space-between", md: "center" },
+                        gap: 1,
+                      }}
+                    >
+                      <Typography
+                        sx={{
+                          color: zone.enabled ? "#2e7d32" : "#667085",
+                          fontWeight: 900,
+                          fontSize: 13,
+                        }}
+                      >
+                        {zone.enabled ? "ENABLE" : "DISABLE"}
+                      </Typography>
+                      <Switch
+                        checked={Boolean(zone.enabled)}
+                        disabled={zoneActionId === zone.id}
+                        onMouseDown={(event) => event.stopPropagation()}
+                        onChange={() => handleToggleForbiddenZone(zone)}
+                      />
+                    </Box>
+
+                    <Tooltip title="Delete restricted area">
+                      <IconButton
+                        color="error"
+                        onMouseDown={(event) => event.stopPropagation()}
+                        onClick={() => removeForbiddenZone(zone.id)}
+                        sx={{
+                          width: 40,
+                          height: 40,
+                          justifySelf: { xs: "end", md: "center" },
+                        }}
+                      >
+                        <DeleteIcon />
+                      </IconButton>
+                    </Tooltip>
+                  </Box>
+                ))
               )}
             </Stack>
-            </Collapse>
           </Paper>
 
           <Box
@@ -521,7 +902,7 @@ function AdminPage() {
                     ) : (
                       <Typography
                         sx={{
-                          color: "#2d49ae",
+                          color: "primary.main",
                           fontSize: 26,
                           fontWeight: 900,
                         }}
@@ -545,7 +926,8 @@ function AdminPage() {
                   >
                     <Box
                       sx={{
-                        borderLeft: "4px solid #2d49ae",
+                        borderLeft: "4px solid",
+                        borderColor: "primary.main",
                         pl: 1.5,
                         minWidth: 0,
                       }}
@@ -564,20 +946,6 @@ function AdminPage() {
                     </Box>
 
                     <TextField
-                      size="small"
-                      label="Device Number"
-                      value={robot.deviceNum || ""}
-                      onMouseDown={(event) => event.stopPropagation()}
-                      onChange={(event) =>
-                        updateRobotField(
-                          robot.id,
-                          "deviceNum",
-                          event.target.value,
-                        )
-                      }
-                    />
-
-                    <TextField
                       select
                       size="small"
                       label="RCS Connection"
@@ -593,6 +961,20 @@ function AdminPage() {
                         </MenuItem>
                       ))}
                     </TextField>
+
+                    <TextField
+                      size="small"
+                      label="Device Number"
+                      value={robot.deviceNum || ""}
+                      onMouseDown={(event) => event.stopPropagation()}
+                      onChange={(event) =>
+                        updateRobotField(
+                          robot.id,
+                          "deviceNum",
+                          event.target.value,
+                        )
+                      }
+                    />
 
                     <Button
                       variant="outlined"

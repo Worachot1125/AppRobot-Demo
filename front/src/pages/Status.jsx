@@ -20,7 +20,6 @@ import Swal from "sweetalert2";
 import { useNavigate } from "react-router-dom";
 
 import ScreenLayout from "../components/ScreenLayout.jsx";
-import { formatDateTime } from "../config/formatDatetime.js";
 import {
   cancelOrder,
   cancelRunningOrder,
@@ -38,19 +37,13 @@ const AGV_STATUS_COLOR = {
   RUNNING: "#1976d2",
   CHARGING: "#00897b",
   UPGRADING: "#7b1fa2",
-  OBSTACLE_STOP: "#d32f2f",
-  REMOTE_CONTROL: "#6a1b9a",
-  WAIT_CONFIRMATION: "#ed6c02",
-  PAUSED: "#ed6c02",
-  LOW_POWER: "#d32f2f",
-  RECOVERING: "#7b1fa2",
 };
 
 function InfoCard({
   icon,
   title,
   value,
-  color = "#2d49ae",
+  color = "primary.main",
   valueColor = "#111827",
 }) {
   return (
@@ -216,9 +209,13 @@ function Status() {
   const safeBattery = Number.isFinite(battery)
     ? Math.max(0, Math.min(100, battery))
     : 0;
-  const agvStatus = deviceStatus?.agvStatus || "-";
-  const agvStatusDetail = deviceStatus?.agvStatusDetail || deviceStatus?.state || agvStatus;
+  const agvStatus = deviceStatus?.agvStatus || deviceStatus?.state || "-";
+  const agvStatusDetail = deviceStatus?.agvStatusDetail || agvStatus;
   const agvStatusCode = deviceStatus?.agvStatusCode;
+  const agvStatusDisplay =
+    agvStatusCode !== undefined && agvStatusCode !== null
+      ? `${agvStatusDetail} (${agvStatusCode})`
+      : agvStatusDetail;
   const agvStatusColor = AGV_STATUS_COLOR[agvStatus] || "#111827";
   const charging = deviceStatus?.charging ? "CHARGING" : "NOT CHARGING";
   const assignUrl = selectedRobot
@@ -297,9 +294,50 @@ function Status() {
     }
   };
 
+  const handleReleaseRunning = async (task) => {
+    const result = await Swal.fire({
+      title: "Release WebApp Task?",
+      html: `
+        <div style="text-align:left">
+          <p><b>Order ID:</b> ${task.orderId}</p>
+          <p>This will cancel/release this task in WebApp only.</p>
+          <p>Use this after the task was already cancelled in RCS.</p>
+        </div>
+      `,
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: "Release",
+      cancelButtonText: "Back",
+      confirmButtonColor: "#ed6c02",
+      reverseButtons: true,
+    });
+
+    if (!result.isConfirmed) return;
+
+    try {
+      setActionLoading(true);
+      await cancelRunningOrder(task.orderId, true);
+      await reloadStatus();
+      await Swal.fire({
+        icon: "success",
+        title: "Released",
+        timer: 1000,
+        showConfirmButton: false,
+      });
+    } catch (err) {
+      Swal.fire({
+        icon: "error",
+        title: "Release failed",
+        text: err?.message || "Release task failed",
+      });
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
   return (
     <ScreenLayout
-      title="สถานะหุ่นยนต์"
+      title="Ã Â¸ÂªÃ Â¸â€“Ã Â¸Â²Ã Â¸â„¢Ã Â¸Â°Ã Â¸Â«Ã Â¸Â¸Ã Â¹Ë†Ã Â¸â„¢Ã Â¸Â¢Ã Â¸â„¢Ã Â¸â€¢Ã Â¹Å’"
       onBack={() => navigate("/")}
       onHome={() => navigate("/")}
       contentMaxWidth={1180}
@@ -310,7 +348,7 @@ function Status() {
           sx={{
             width: "100%",
             textAlign: "center",
-            color: "#2d49ae",
+            color: "primary.main",
             fontSize: { xs: 14, md: 16 },
             fontWeight: 900,
             border: "1px solid #000",
@@ -399,7 +437,7 @@ function Status() {
                           sx={{ width: "100%", height: "100%", objectFit: "contain" }}
                         />
                       ) : (
-                        <SmartToyIcon sx={{ fontSize: 90, color: "#2d49ae" }} />
+                        <SmartToyIcon sx={{ fontSize: 90, color: "primary.main" }} />
                       )}
                     </Box>
 
@@ -407,7 +445,7 @@ function Status() {
                       sx={{
                         fontSize: { xs: 16, md: 18 },
                         fontWeight: 900,
-                        color: "#2d49ae",
+                        color: "primary.main",
                       }}
                     >
                       {selectedRobot?.name || status?.robot?.name || "-"}
@@ -454,8 +492,8 @@ function Status() {
                     >
                       <InfoCard
                         icon={<WifiIcon />}
-                        title={agvStatusCode == null ? "STATUS" : `STATUS CODE ${agvStatusCode}`}
-                        value={agvStatusDetail}
+                        title="STATUS"
+                        value={agvStatusDisplay}
                         color={agvStatusColor}
                         valueColor={agvStatusColor}
                       />
@@ -482,8 +520,8 @@ function Status() {
                               height: 26,
                               "& svg": { fontSize: 17 },
                               borderRadius: "50%",
-                              bgcolor: "#2d49ae18",
-                              color: "#2d49ae",
+                              bgcolor: (theme) => `${theme.palette.primary.main}18`,
+                              color: "primary.main",
                               display: "flex",
                               alignItems: "center",
                               justifyContent: "center",
@@ -545,10 +583,10 @@ function Status() {
                   }}
                 >
                   <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1 }}>
-                    <AssignmentIcon sx={{ color: "#2d49ae" }} />
+                    <AssignmentIcon sx={{ color: "primary.main" }} />
                     <Typography
                       sx={{
-                        color: "#2d49ae",
+                        color: "primary.main",
                         fontWeight: 900,
                         fontSize: { xs: 14, md: 16 },
                       }}
@@ -558,66 +596,9 @@ function Status() {
                   </Box>
 
                   {tasks.length === 0 ? (
-                    <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
-                      <Typography sx={{ color: "#667085", fontWeight: 800 }}>
-                        No active orders.
-                      </Typography>
-
-                      {latestOrder && (
-                        <Box
-                          sx={{
-                            display: "grid",
-                            gridTemplateColumns: {
-                              xs: "minmax(0, 1fr)",
-                              md: "minmax(0, 1.2fr) minmax(0, 1fr)",
-                              lg: "minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 0.8fr) minmax(170px, 0.9fr)",
-                            },
-                            gap: 1,
-                            alignItems: "center",
-                            border: "1px solid #d8deef",
-                            borderRadius: "4px",
-                            p: 1.2,
-                            bgcolor: "#f8faff",
-                          }}
-                        >
-                          <Box sx={{ minWidth: 0 }}>
-                            <Typography sx={{ color: "#667085", fontSize: 11, fontWeight: 900 }}>
-                              LAST RECORDED ORDER
-                            </Typography>
-                            <Typography
-                              sx={{ fontWeight: 900, overflowWrap: "anywhere", minWidth: 0 }}
-                            >
-                              {latestOrder.orderId || "-"}
-                            </Typography>
-                          </Box>
-                          <Typography sx={{ fontWeight: 800, minWidth: 0, overflowWrap: "anywhere" }}>
-                            {latestOrder.pickup?.name || "-"} → {latestOrder.drop?.name || "-"}
-                          </Typography>
-                          <Typography
-                            sx={{
-                              color: "#2d49ae",
-                              fontWeight: 900,
-                              minWidth: 0,
-                              overflowWrap: "anywhere",
-                              wordBreak: "break-word",
-                            }}
-                          >
-                            {latestOrder.status || "-"}
-                          </Typography>
-                          <Typography
-                            sx={{
-                              color: "#667085",
-                              fontSize: 12,
-                              fontWeight: 700,
-                              minWidth: 0,
-                              overflowWrap: "anywhere",
-                            }}
-                          >
-                            {formatDateTime(latestOrder.createdAt)}
-                          </Typography>
-                        </Box>
-                      )}
-                    </Box>
+                    <Typography sx={{ color: "#667085", fontWeight: 800 }}>
+                      Not works.
+                    </Typography>
                   ) : (
                     <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
                       {tasks.map((task, index) => (
@@ -627,7 +608,7 @@ function Status() {
                             display: "grid",
                             gridTemplateColumns: {
                               xs: "1fr",
-                              md: "52px 1.3fr 1fr 120px 130px 100px",
+                              md: "52px 1.3fr 1fr 120px 130px 148px",
                             },
                             gap: 1,
                             alignItems: "center",
@@ -658,24 +639,96 @@ function Status() {
                               ? formatRemaining(task.remainingDelayMs)
                               : formatDelay(task.delaySeconds)}
                           </Typography>
-                          <Button
-                            variant="outlined"
-                            color="error"
-                            disabled={actionLoading}
-                            onClick={() =>
-                              task.canCancelRunning
-                                ? handleCancelRunning(task)
-                                : handleCancel(task)
-                            }
-                            sx={{ borderRadius: "4px", fontWeight: 900 }}
-                          >
-                            Cancel
-                          </Button>
+                          <Box sx={{ display: "flex", gap: 0.75 }}>
+                            <Button
+                              variant="outlined"
+                              color="error"
+                              disabled={actionLoading}
+                              onClick={() =>
+                                task.canCancelRunning
+                                  ? handleCancelRunning(task)
+                                  : handleCancel(task)
+                              }
+                              sx={{
+                                borderRadius: "4px",
+                                fontWeight: 900,
+                                minWidth: task.canCancelRunning ? 86 : 100,
+                              }}
+                            >
+                              Cancel
+                            </Button>
+                            {task.canCancelRunning && (
+                              <Button
+                                variant="contained"
+                                disabled={actionLoading}
+                                onClick={() => handleReleaseRunning(task)}
+                                title="Release after cancelled in RCS"
+                                sx={{
+                                  borderRadius: "4px",
+                                  fontWeight: 900,
+                                  minWidth: 44,
+                                  bgcolor: "#ed6c02",
+                                  "&:hover": { bgcolor: "#c65300" },
+                                }}
+                              >
+                                R
+                              </Button>
+                            )}
+                          </Box>
                         </Box>
                       ))}
                     </Box>
                   )}
                 </Box>
+
+                {tasks.length === 0 && latestOrder && (
+                  <Box
+                    sx={{
+                      bgcolor: "#fff",
+                      borderRadius: "4px",
+                      p: 1.5,
+                      border: "1px solid #eef0f5",
+                      boxShadow: "0 6px 18px rgba(0,0,0,0.06)",
+                    }}
+                  >
+                    <Typography sx={{ color: "primary.main", fontWeight: 900, mb: 1 }}>
+                      LAST RECORDED ORDER
+                    </Typography>
+                    <Box
+                      sx={{
+                        display: "grid",
+                        gridTemplateColumns: {
+                          xs: "minmax(0, 1fr)",
+                          md: "repeat(2, minmax(0, 1fr))",
+                          lg: "repeat(4, minmax(0, 1fr))",
+                        },
+                        gap: 1,
+                        "& > *": {
+                          minWidth: 0,
+                          overflowWrap: "anywhere",
+                          wordBreak: "break-word",
+                        },
+                      }}
+                    >
+                      <Typography sx={{ fontWeight: 800 }}>
+                        {latestOrder.pickup?.name || "-"} → {latestOrder.drop?.name || "-"}
+                      </Typography>
+                      <Typography sx={{ color: "#667085" }}>
+                        {latestOrder.orderId || "-"}
+                      </Typography>
+                      <Typography sx={{ fontWeight: 900 }}>
+                        {latestOrder.status || "-"}
+                      </Typography>
+                      <Typography sx={{ color: "#667085" }}>
+                        {latestOrder.finishedAt || latestOrder.createdAt
+                          ? new Date(
+                              latestOrder.finishedAt || latestOrder.createdAt,
+                            ).toLocaleString()
+                          : "-"}
+                      </Typography>
+                    </Box>
+                  </Box>
+                )}
 
                 <Button
                   fullWidth
@@ -703,3 +756,4 @@ function Status() {
 }
 
 export default Status;
+

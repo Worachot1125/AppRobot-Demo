@@ -6,13 +6,14 @@
   "rcs": [
     {
       "id": "rcs-1",
-      "name": "IRAYPLE RCS",
-      "type": "irayple",
+      "name": "RCS-1",
       "baseUrl": "http://192.168.8.100:7000",
       "areaIds": [
         24,
-        3
-      ]
+        3,
+        25
+      ],
+      "type": "irayple"
     },
     {
       "id": "rcs-tusk",
@@ -26,7 +27,7 @@
     {
       "id": "c040",
       "name": "C040",
-      "deviceNum": "8899",
+      "deviceNum": "C040",
       "rcsId": "rcs-1",
       "imageUrl": "/assets/robot/C0401.png",
       "modelProcessCode": {
@@ -46,8 +47,8 @@
     },
     {
       "id": "d150d",
-      "name": "D150D",
-      "deviceNum": "D001",
+      "name": "D150T",
+      "deviceNum": "D150T-1",
       "rcsId": "rcs-1",
       "imageUrl": "/assets/robot/D150D1.png",
       "modelProcessCode": {
@@ -57,7 +58,7 @@
     {
       "id": "fp150",
       "name": "FP150",
-      "deviceNum": "F001",
+      "deviceNum": "FP150-1",
       "rcsId": "rcs-1",
       "imageUrl": "/assets/robot/FP1501.png",
       "modelProcessCode": {
@@ -251,9 +252,14 @@
           "rcsPosition": "P2"
         },
         {
-          "id": "s-testj",
-          "name": "testj",
-          "rcsPosition": "testj"
+          "id": "s-p3",
+          "name": "P3",
+          "rcsPosition": "P3"
+        },
+        {
+          "id": "s-a1",
+          "name": "A1",
+          "rcsPosition": "A1"
         }
       ],
       "c100": [
@@ -334,17 +340,6 @@
       ]
     }
   ],
-  "tuskCallbacks": {
-    "defaultAllowAccess": false,
-    "trafficAreas": {
-      "allowed": [],
-      "denied": []
-    },
-    "deviceAreas": {
-      "allowed": [],
-      "denied": []
-    }
-  },
   "sensorJobs": [
     {
       "input": 1,
@@ -370,5 +365,63 @@
       "id": "sw-board-sw2",
       "inputIndex": 5
     }
-  ]
+  ],
+  "forbiddenZones": [
+    {
+      "id": "fz-1786351130925-c7nb4rkwwip",
+      "name": "NoC",
+      "enabled": false,
+      "lastUpdatedAt": "2026-08-11T08:14:01.593Z",
+      "lastRcsResponse": {
+        "code": 1000,
+        "data": {},
+        "desc": "è¯·æ±‚æˆåŠŸ"
+      }
+    },
+    {
+      "id": "fz-1786351468688-897rxckgps7",
+      "name": "D150T stop",
+      "enabled": false,
+      "lastUpdatedAt": "2026-08-11T08:10:29.691Z",
+      "lastRcsResponse": {
+        "code": 1000,
+        "data": {},
+        "desc": "è¯·æ±‚æˆåŠŸ"
+      }
+    }
+  ],
+  "autoStockPickupJobs": [
+    {
+      "id": "auto-c040-r1-r2",
+      "enabled": true,
+      "areaId": "24",
+      "robotId": "c040",
+      "modelProcessType": "delivery",
+      "modelProcessCode": "CmoveShelf",
+      "pickupName": "R1",
+      "dropName": "R2"
+    }
+  ],
+  "themeColor": "#304797",
+  "logoStyle": {
+    "topText": "ROBOT CONTROL",
+    "bottomText": "100 PRO",
+    "logoUrl": "/assets/logo 100Pro.png",
+    "logoWidth": 150,
+    "logoHeight": 100,
+    "objectPositionX": 51,
+    "objectPositionY": 50,
+    "themeColor": "#304797"
+  },
+  "tuskCallbacks": {
+    "defaultAllowAccess": false,
+    "trafficAreas": {
+      "allowed": [],
+      "denied": []
+    },
+    "deviceAreas": {
+      "allowed": [],
+      "denied": []
+    }
+  }
 }
