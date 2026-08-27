@@ -402,16 +402,16 @@
       "dropName": "R2"
     }
   ],
-  "themeColor": "#304797",
+  "themeColor": "#000000",
   "logoStyle": {
     "topText": "ROBOT CONTROL",
-    "bottomText": "100 PRO",
-    "logoUrl": "/assets/logo 100Pro.png",
+    "bottomText": "DEMO",
+    "logoUrl": "/assets/logo/logo-robot-1786682543249.png",
     "logoWidth": 150,
     "logoHeight": 100,
-    "objectPositionX": 51,
+    "objectPositionX": 50,
     "objectPositionY": 50,
-    "themeColor": "#304797"
+    "themeColor": "#000000"
   },
   "tuskCallbacks": {
     "defaultAllowAccess": false,
@@ -423,5 +423,9 @@
       "allowed": [],
       "denied": []
     }
+  },
+  "appMeta": {
+    "title": "Robot Control Demo",
+    "faviconUrl": "/vite.svg"
   }
 }
