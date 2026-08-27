@@ -402,16 +402,16 @@
       "dropName": "R2"
     }
   ],
-  "themeColor": "#000000",
+  "themeColor": "#304797",
   "logoStyle": {
     "topText": "ROBOT CONTROL",
-    "bottomText": "DEMO",
-    "logoUrl": "/assets/logo/logo-robot-1786682543249.png",
+    "bottomText": "100 Pro",
+    "logoUrl": "/assets/logo/logo 100Pro.png",
     "logoWidth": 150,
     "logoHeight": 100,
     "objectPositionX": 50,
     "objectPositionY": 50,
-    "themeColor": "#000000"
+    "themeColor": "#304797"
   },
   "tuskCallbacks": {
     "defaultAllowAccess": false,
